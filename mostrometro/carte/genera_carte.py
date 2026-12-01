@@ -107,7 +107,7 @@ body{margin:0;background:#e9e2f5;font-family:"Fredoka",sans-serif;display:flex;f
 .retro{background:#4a1fa8;padding:2.2mm;position:relative}
 .retro .fondo{position:absolute;inset:0;width:100%;height:100%}
 .cornice{position:relative}
-.cornice{flex:1;border:.7mm solid #ffd84a;border-radius:2.6mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4mm 3mm 3.4mm}
+.cornice{flex:1;border:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4mm 3mm 3.4mm}
 .marchio{font-weight:700;font-size:7.4mm;line-height:.9;color:#ffd84a;text-align:center;letter-spacing:.02em;text-shadow:0 .5mm 0 #2b1650}
 .marchio span{display:block;color:#fff}
 .tondo{width:37mm;height:37mm;border-radius:50%;overflow:hidden;border:1mm solid #ffd84a;background:#fff6e6;box-shadow:0 0 0 1.2mm #6b3fd6}
