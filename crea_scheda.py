@@ -25,14 +25,35 @@ def main() -> None:
     print("Collegato a Home Assistant ✓")
 
     entities = call({"type": "config/entity_registry/list"})
+    cel = [e for e in entities if e.get("platform") == "celsius"]
     climates = sorted(
-        e["entity_id"] for e in entities
-        if e.get("platform") == "celsius" and e["entity_id"].startswith("climate.")
+        e["entity_id"] for e in cel if e["entity_id"].startswith("climate.")
     )
     if not climates:
         print("Non trovo i termostati Celsius. L'integrazione è installata?")
         return
     print(f"Trovati {len(climates)} termostati.")
+
+    # Per ogni pannello troviamo anche il sensore di potenza (Watt), cosi' lo
+    # mostriamo sotto il termostato ("quanto sta spingendo adesso").
+    power_by_device = {
+        e.get("device_id"): e["entity_id"]
+        for e in cel
+        if e["entity_id"].startswith("sensor.")
+        and str(e.get("unique_id", "")).endswith("_power")
+    }
+    tempext_by_device = {
+        e.get("device_id"): e["entity_id"]
+        for e in cel
+        if e["entity_id"].startswith("sensor.")
+        and str(e.get("unique_id", "")).endswith("_temp_ext")
+    }
+    device_by_climate = {
+        e["entity_id"]: e.get("device_id")
+        for e in cel
+        if e["entity_id"].startswith("climate.")
+    }
+    print(f"Sensori di potenza trovati: {len(power_by_device)}.")
 
     def button(name, icon, service, data=None):
         tap = {"action": "perform-action", "perform_action": service,
@@ -46,19 +67,42 @@ def main() -> None:
         "type": "horizontal-stack",
         "cards": [
             button("Spegni tutti", "mdi:radiator-off", "climate.turn_off"),
+            button("Tutti 18°", "mdi:thermometer", "climate.set_temperature",
+                   {"temperature": 18, "hvac_mode": "heat"}),
             button("Tutti 20°", "mdi:thermometer", "climate.set_temperature",
-                   {"temperature": 20}),
+                   {"temperature": 20, "hvac_mode": "heat"}),
             button("Tutti 22°", "mdi:thermometer", "climate.set_temperature",
-                   {"temperature": 22}),
+                   {"temperature": 22, "hvac_mode": "heat"}),
             button("Tutti 25°", "mdi:thermometer-high", "climate.set_temperature",
-                   {"temperature": 25}),
+                   {"temperature": 25, "hvac_mode": "heat"}),
         ],
     }
+    def pannello(climate_eid):
+        dev = device_by_climate.get(climate_eid)
+        cards = [{"type": "thermostat", "entity": climate_eid}]
+        power_eid = power_by_device.get(dev)
+        if power_eid:
+            cards.append({
+                "type": "entity",
+                "entity": power_eid,
+                "name": "Potenza adesso",
+                "icon": "mdi:lightning-bolt",
+            })
+        tempext_eid = tempext_by_device.get(dev)
+        if tempext_eid:
+            cards.append({
+                "type": "entity",
+                "entity": tempext_eid,
+                "name": "Temperatura esterna",
+                "icon": "mdi:home-thermometer-outline",
+            })
+        return {"type": "vertical-stack", "cards": cards}
+
     termostati = {
         "type": "grid",
         "columns": 2,
         "square": False,
-        "cards": [{"type": "thermostat", "entity": e} for e in climates],
+        "cards": [pannello(e) for e in climates],
     }
     config = {
         "title": TITLE,
@@ -68,7 +112,8 @@ def main() -> None:
             "icon": "mdi:radiator",
             "cards": [
                 {"type": "markdown", "content": "## 🔥 Riscaldamento\n"
-                 "Comanda tutti i pannelli con un tocco, o uno per uno qui sotto."},
+                 "Comanda tutti i pannelli con un tocco. Sotto ogni pannello "
+                 "vedi i **Watt**: quanto sta spingendo in questo momento."},
                 comandi,
                 termostati,
             ],
