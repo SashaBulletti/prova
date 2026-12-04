@@ -79,23 +79,20 @@ def main() -> None:
     }
     def pannello(climate_eid):
         dev = device_by_climate.get(climate_eid)
-        cards = [{"type": "thermostat", "entity": climate_eid}]
+        # Potenza e temperatura esterna vanno in UN SOLO riquadro sotto il
+        # termostato, cosi' si capisce a colpo d'occhio di che pannello sono.
+        righe = []
         power_eid = power_by_device.get(dev)
         if power_eid:
-            cards.append({
-                "type": "entity",
-                "entity": power_eid,
-                "name": "Potenza adesso",
-                "icon": "mdi:lightning-bolt",
-            })
+            righe.append({"entity": power_eid, "name": "Potenza adesso",
+                          "icon": "mdi:lightning-bolt"})
         tempext_eid = tempext_by_device.get(dev)
         if tempext_eid:
-            cards.append({
-                "type": "entity",
-                "entity": tempext_eid,
-                "name": "Temperatura esterna",
-                "icon": "mdi:home-thermometer-outline",
-            })
+            righe.append({"entity": tempext_eid, "name": "Temperatura esterna",
+                          "icon": "mdi:home-thermometer-outline"})
+        cards = [{"type": "thermostat", "entity": climate_eid}]
+        if righe:
+            cards.append({"type": "entities", "entities": righe})
         return {"type": "vertical-stack", "cards": cards}
 
     termostati = {

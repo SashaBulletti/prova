@@ -78,7 +78,7 @@ class WS:
 def connect(host: str | None = None, port: int | None = None):
     """Si collega e autentica. Restituisce (ws, call) dove call(msg) invia
     un comando e aspetta il risultato."""
-    host = host or os.environ.get("HA_HOST", "192.168.1.20")
+    host = host or os.environ.get("HA_HOST", "192.168.1.2")
     port = int(port or os.environ.get("HA_PORT", "8123"))
     token = os.environ.get("HA_TOKEN") or getpass.getpass(
         "Incolla il token di Home Assistant (non si vede mentre incolli): "
