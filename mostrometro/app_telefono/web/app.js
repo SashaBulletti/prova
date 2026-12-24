@@ -37,7 +37,10 @@ S.fam.forEach(f => { if (typeof f.b !== "number" || f.b > PARTENZA_MAX) { f.b = 
 salva();
 
 const trova = n => S.fam.find(f => f.n.toLowerCase() === (n || "").toLowerCase());
-const attuale = f => Math.min(100, f.b + f.bonus);
+// nome segreto: chi si chiama cosi' arriva sempre al 100% (scherzo di famiglia, non dirlo a nessuno!)
+const SEGRETI = ["alessandro"];
+const segreto = n => SEGRETI.includes((n || "").trim().toLowerCase());
+const attuale = f => segreto(f.n) ? 100 : Math.min(100, f.b + f.bonus);
 const inAttesa = f => (f.v >= 0 && attuale(f) > f.v) ? attuale(f) - f.v : 0;
 const carteDi = n => Object.values(S.carte).filter(x => x.toLowerCase() === n.toLowerCase()).length;
 function daiPunti(f, p) { f.bonus = Math.max(0, Math.min(100, f.bonus + p)); }
